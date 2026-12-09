@@ -6,30 +6,44 @@
   <title>Iqranet Medresa</title>
   <style>
     body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; text-align: center; }
-    h2 { color: #0f5132; margin-bottom: 20px; }
+    .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 310px; text-align: center; }
+    img.logo { width: 90px; height: 90px; object-fit: contain; margin-bottom: 10px; border-radius: 50%; }
+    h2 { color: #0f5132; margin: 0 0 20px 0; }
     input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
-    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .pw-wrap { position: relative; width: 100%; margin: 8px 0; }
+    .pw-wrap input { margin: 0; padding-right: 38px; }
+    .eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; font-size: 16px; }
+    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; }
   </style>
 </head>
 <body>
   <div class="box">
+    <img src="logo.png" alt="Iqranet Logo" class="logo">
     <h2>Iqranet Medresa</h2>
-    <input type="email" id="email" placeholder="Email">
-    <input type="password" id="password" placeholder="Password">
+    <input type="text" id="email" placeholder="Username or Email">
+    <div class="pw-wrap">
+      <input type="password" id="password" placeholder="Password">
+      <span class="eye" onclick="togglePw()">👁️</span>
+    </div>
     <button onclick="login()">Log In</button>
     <p id="msg" style="color:red; font-size:14px;"></p>
   </div>
   <script>
-    const REF = 'ctrjfbqenxodhrfpfxau';
-    const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
+    const REF = 'PASTE_REF_ID_HERE';
+    const KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
+    function togglePw() {
+      const p = document.getElementById('password');
+      p.type = p.type === 'password' ? 'text' : 'password';
+    }
     async function login() {
       const msg = document.getElementById('msg');
       msg.innerText = 'Checking...';
+      let user = document.getElementById('email').value.trim();
+      if (!user.includes('@')) { user = user.toLowerCase() + '@iqranet.com'; }
       const res = await fetch('https://' + REF + '.supabase.co/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
+        body: JSON.stringify({ email: user, password: document.getElementById('password').value })
       });
       const data = await res.json();
       if (!res.ok) { msg.innerText = data.error_description || data.msg || 'Login failed'; }
