@@ -3,19 +3,33 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iqranet Dashboard</title>
+  <title>IqraNET Dashboard</title>
   <style>
     body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
-    .card { background: white; max-width: 600px; margin: auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
-    h2 { color: #0f5132; margin-top: 0; }
-    button { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; float: right; }
+    .card { background: white; max-width: 600px; margin: 15px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2, h3 { color: #0f5132; margin-top: 0; }
+    input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .logout { background: #dc3545; width: auto; float: right; padding: 8px 15px; margin: 0; }
   </style>
 </head>
 <body>
   <div class="card">
-    <button onclick="logout()">Log Out</button>
-    <h2 id="welcome">Loading profile...</h2>
+    <button class="logout" onclick="logout()">Log Out</button>
+    <h2 id="welcome">Loading...</h2>
     <p id="roleInfo"></p>
+  </div>
+  <div class="card" id="adminUserBox" style="display:none;">
+    <h3>Add Student or Ustaz / Ustaza</h3>
+    <input type="text" id="newName" placeholder="Full Name (e.g. Ustaz Ali)">
+    <input type="text" id="newUser" placeholder="Username (e.g. ustaz_ali)">
+    <input type="text" id="newPass" placeholder="Password (min 6 characters)">
+    <select id="newRole">
+      <option value="student">Student</option>
+      <option value="ustaz">Ustaz / Ustaza</option>
+    </select>
+    <button onclick="createUser()">Create Account</button>
+    <p id="userMsg" style="font-size:14px;"></p>
   </div>
   <script>
     const REF = 'ctrjfbqenxodhrfpfxau';
@@ -24,18 +38,32 @@
     const uid = localStorage.getItem('uid');
     if (!token) window.location.href = 'index.html';
 
-        async function loadProfile() {
-      try {
-        const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + uid, {
-          headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
-        });
-        const data = await res.json();
-        if (!res.ok) { document.getElementById('welcome').innerText = 'Error: ' + JSON.stringify(data); }
-        else if (data.length > 0) {
-          document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
-          document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
-        } else { document.getElementById('welcome').innerText = 'No profile row found for ID: ' + uid; }
-      } catch (e) { document.getElementById('welcome').innerText = 'Crash: ' + e.message; }
+    async function loadProfile() {
+      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + uid, {
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.length > 0) {
+        document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
+        document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
+        if (data[0].role === 'admin') document.getElementById('adminUserBox').style.display = 'block';
+      }
+    }
+    async function createUser() {
+      const msg = document.getElementById('userMsg');
+      msg.style.color = '#333'; msg.innerText = 'Creating...';
+      const email = document.getElementById('newUser').value.trim().toLowerCase() + '@iqranet.com';
+      const res = await fetch('https://' + REF + '.supabase.co/auth/v1/signup', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email, password: document.getElementById('newPass').value,
+          data: { full_name: document.getElementById('newName').value, role: document.getElementById('newRole').value }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.style.color = 'red'; msg.innerText = data.msg || data.error_description || 'Error creating user'; }
+      else { msg.style.color = 'green'; msg.innerText = 'Account created successfully!'; }
     }
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
     loadProfile();
