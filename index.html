@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Iqranet Medresa</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
     body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
     .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 300px; text-align: center; }
@@ -18,19 +17,20 @@
     <h2>Iqranet Medresa</h2>
     <input type="email" id="email" placeholder="Email">
     <input type="password" id="password" placeholder="Password">
-    <button onclick="login()">Log In</button>
+    <button id="loginBtn">Log In</button>
     <p id="msg" style="color:red; font-size:14px;"></p>
   </div>
-  <script>
-    const db = supabase.createClient('https://PASTE_REF_ID_HERE.supabase.co', 'PASTE_PUBLISHABLE_KEY_HERE');
-    async function login() {
+  <script type="module">
+    import { createClient } from 'https://esm.sh';
+    const db = createClient('https://https://ctrjfbqenxodhrfpfxau.supabase.co', 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66');
+    document.getElementById('loginBtn').onclick = async () => {
       const { error } = await db.auth.signInWithPassword({
         email: document.getElementById('email').value,
         password: document.getElementById('password').value
       });
       if (error) { document.getElementById('msg').innerText = error.message; }
       else { window.location.href = 'dashboard.html'; }
-    }
+    };
   </script>
 </body>
 </html>
