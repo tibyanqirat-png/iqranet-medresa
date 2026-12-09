@@ -21,8 +21,8 @@
   </div>
   <div class="card" id="adminUserBox" style="display:none;">
     <h3>Add Student or Ustaz / Ustaza</h3>
-    <input type="text" id="newName" placeholder="Full Name (e.g. Ustaz Ali)">
-    <input type="text" id="newUser" placeholder="Username (e.g. ustaz_ali)">
+    <input type="text" id="newName" placeholder="Full Name (e.g. USTAZA HANAN)">
+    <input type="text" id="newUser" placeholder="Username (e.g. USTAZA 01)">
     <input type="text" id="newPass" placeholder="Password (min 6 characters)">
     <select id="newRole">
       <option value="student">Student</option>
@@ -49,21 +49,23 @@
         if (data[0].role === 'admin') document.getElementById('adminUserBox').style.display = 'block';
       }
     }
-    async function createUser() {
+        async function createUser() {
       const msg = document.getElementById('userMsg');
       msg.style.color = '#333'; msg.innerText = 'Creating...';
-      const email = document.getElementById('newUser').value.trim().toLowerCase() + '@iqranet.com';
+      const code = document.getElementById('newUser').value.trim().toUpperCase();
+      const fullName = document.getElementById('newName').value.trim() + ' ' + code;
+      const email = code.toLowerCase() + '@iqranet.com';
       const res = await fetch('https://' + REF + '.supabase.co/auth/v1/signup', {
         method: 'POST',
         headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email, password: document.getElementById('newPass').value,
-          data: { full_name: document.getElementById('newName').value, role: document.getElementById('newRole').value }
+          data: { full_name: fullName, role: document.getElementById('newRole').value }
         })
       });
       const data = await res.json();
       if (!res.ok) { msg.style.color = 'red'; msg.innerText = data.msg || data.error_description || 'Error creating user'; }
-      else { msg.style.color = 'green'; msg.innerText = 'Account created successfully!'; }
+      else { msg.style.color = 'green'; msg.innerText = 'Created: ' + fullName; }
     }
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
     loadProfile();
