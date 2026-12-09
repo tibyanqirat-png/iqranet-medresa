@@ -11,6 +11,8 @@
     input, select, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
     button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; }
     .logout { background: #dc3545; width: auto; float: right; padding: 8px 15px; margin: 0; }
+    .days { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
+    .days label { background: #e9ecef; padding: 6px 10px; border-radius: 5px; font-size: 14px; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -19,18 +21,40 @@
     <h2 id="welcome">Loading...</h2>
     <p id="roleInfo"></p>
   </div>
-  <div class="card" id="adminUserBox" style="display:none;">
-    <h3>Add Student or Ustaz / Ustaza</h3>
-    <input type="text" id="newName" placeholder="Full Name">
-    <input type="text" id="newUser" placeholder="code">
-    <input type="text" id="newPass" placeholder="Password (min 6 characters)">
-    <select id="newRole">
-      <option value="student">Student</option>
-      <option value="ustaz">Ustaz / Ustaza</option>
-    </select>
-    <button onclick="createUser()">Create Account</button>
-    <p id="userMsg" style="font-size:14px;"></p>
+
+  <div id="adminArea" style="display:none;">
+    <div class="card">
+      <h3>1. Add Student or Ustaz / Ustaza</h3>
+      <input type="text" id="newName" placeholder="Full Name">
+      <input type="text" id="newUser" placeholder="Code">
+      <input type="text" id="newPass" placeholder="Password (min 6 characters)">
+      <select id="newRole">
+        <option value="student">Student</option>
+        <option value="ustaz">Ustaz / Ustaza</option>
+      </select>
+      <button onclick="createUser()">Create Account</button>
+      <p id="userMsg" style="font-size:14px;"></p>
+    </div>
+
+    <div class="card">
+      <h3>2. Assign 5-Day Schedule (30-Min Slot)</h3>
+      <select id="selStudent"><option value="">Select Student...</option></select>
+      <select id="selUstaz"><option value="">Select Ustaz / Ustaza...</option></select>
+      <div class="days">
+        <label><input type="checkbox" value="Monday"> Mon</label>
+        <label><input type="checkbox" value="Tuesday"> Tue</label>
+        <label><input type="checkbox" value="Wednesday"> Wed</label>
+        <label><input type="checkbox" value="Thursday"> Thu</label>
+        <label><input type="checkbox" value="Friday"> Fri</label>
+        <label><input type="checkbox" value="Saturday"> Sat</label>
+        <label><input type="checkbox" value="Sunday"> Sun</label>
+      </div>
+      <input type="text" id="timeSlot" placeholder="30-Min Time Slot (e.g. 04:00 PM - 04:30 PM)">
+      <button onclick="saveSchedule()">Save Schedule</button>
+      <p id="schedMsg" style="font-size:14px;"></p>
+    </div>
   </div>
+
   <script>
     const REF = 'ctrjfbqenxodhrfpfxau';
     const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
@@ -46,10 +70,29 @@
       if (data.length > 0) {
         document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
         document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
-        if (data[0].role === 'admin') document.getElementById('adminUserBox').style.display = 'block';
+        if (data[0].role === 'admin') {
+          document.getElementById('adminArea').style.display = 'block';
+          loadUsers();
+        }
       }
     }
-        async function createUser() {
+
+    async function loadUsers() {
+      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?select=id,full_name,role', {
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
+      });
+      const users = await res.json();
+      const sSel = document.getElementById('selStudent');
+      const uSel = document.getElementById('selUstaz');
+      sSel.innerHTML = '<option value="">Select Student...</option>';
+      uSel.innerHTML = '<option value="">Select Ustaz / Ustaza...</option>';
+      users.forEach(u => {
+        if (u.role === 'student') sSel.innerHTML += `<option value="${u.id}">${u.full_name}</option>`;
+        if (u.role === 'ustaz') uSel.innerHTML += `<option value="${u.id}">${u.full_name}</option>`;
+      });
+    }
+
+    async function createUser() {
       const msg = document.getElementById('userMsg');
       msg.style.color = '#333'; msg.innerText = 'Creating...';
       const code = document.getElementById('newUser').value.trim().toUpperCase();
@@ -65,8 +108,27 @@
       });
       const data = await res.json();
       if (!res.ok) { msg.style.color = 'red'; msg.innerText = data.msg || data.error_description || 'Error creating user'; }
-      else { msg.style.color = 'green'; msg.innerText = 'Created: ' + fullName; }
+      else { msg.style.color = 'green'; msg.innerText = 'Created: ' + fullName; loadUsers(); }
     }
+
+    async function saveSchedule() {
+      const msg = document.getElementById('schedMsg');
+      const days = Array.from(document.querySelectorAll('.days input:checked')).map(c => c.value).join(', ');
+      const student_id = document.getElementById('selStudent').value;
+      const ustaz_id = document.getElementById('selUstaz').value;
+      const time_slot = document.getElementById('timeSlot').value.trim();
+      if (!student_id || !ustaz_id || !days || !time_slot) { msg.style.color = 'red'; msg.innerText = 'Please fill all fields and pick days.'; return; }
+
+      msg.style.color = '#333'; msg.innerText = 'Saving...';
+      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/schedules', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ student_id, ustaz_id, day_of_week: days, time_slot })
+      });
+      if (!res.ok) { msg.style.color = 'red'; msg.innerText = 'Error saving schedule'; }
+      else { msg.style.color = 'green'; msg.innerText = 'Schedule assigned successfully!'; }
+    }
+
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
     loadProfile();
   </script>
