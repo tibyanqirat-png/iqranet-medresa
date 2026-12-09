@@ -17,20 +17,24 @@
     <h2>Iqranet Medresa</h2>
     <input type="email" id="email" placeholder="Email">
     <input type="password" id="password" placeholder="Password">
-    <button id="loginBtn">Log In</button>
+    <button onclick="login()">Log In</button>
     <p id="msg" style="color:red; font-size:14px;"></p>
   </div>
-  <script type="module">
-    import { createClient } from 'https://esm.sh';
-    const db = createClient('https://https://ctrjfbqenxodhrfpfxau.supabase.co', 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66');
-    document.getElementById('loginBtn').onclick = async () => {
-      const { error } = await db.auth.signInWithPassword({
-        email: document.getElementById('email').value,
-        password: document.getElementById('password').value
+  <script>
+    const REF = 'ctrjfbqenxodhrfpfxau';
+    const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
+    async function login() {
+      const msg = document.getElementById('msg');
+      msg.innerText = 'Checking...';
+      const res = await fetch('https://' + REF + '.supabase.co/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value })
       });
-      if (error) { document.getElementById('msg').innerText = error.message; }
-      else { window.location.href = 'dashboard.html'; }
-    };
+      const data = await res.json();
+      if (!res.ok) { msg.innerText = data.error_description || data.msg || 'Login failed'; }
+      else { localStorage.setItem('token', data.access_token); localStorage.setItem('uid', data.user.id); window.location.href = 'dashboard.html'; }
+    }
   </script>
 </body>
 </html>
