@@ -7,12 +7,12 @@
   <style>
     body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
     .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 310px; text-align: center; }
-    img.logo { width: 90px; height: 90px; object-fit: contain; margin-bottom: 10px; border-radius: 50%; }
+    img.logo { max-width: 120px; max-height: 120px; object-fit: contain; margin-bottom: 10px; }
     h2 { color: #0f5132; margin: 0 0 20px 0; }
     input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
     .pw-wrap { position: relative; width: 100%; margin: 8px 0; }
     .pw-wrap input { margin: 0; padding-right: 38px; }
-    .eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; user-select: none; font-size: 16px; }
+    .eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: flex; align-items: center; color: #666; }
     button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; }
   </style>
 </head>
@@ -23,17 +23,26 @@
     <input type="text" id="email" placeholder="Username or Email">
     <div class="pw-wrap">
       <input type="password" id="password" placeholder="Password">
-      <span class="eye" onclick="togglePw()">👁️</span>
+      <span class="eye" onclick="togglePw()" id="eyeIcon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </span>
     </div>
     <button onclick="login()">Log In</button>
     <p id="msg" style="color:red; font-size:14px;"></p>
   </div>
   <script>
-    const REF = 'PASTE_REF_ID_HERE';
-    const KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
+    const REF = 'ctrjfbqenxodhrfpfxau';
+    const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
     function togglePw() {
       const p = document.getElementById('password');
-      p.type = p.type === 'password' ? 'text' : 'password';
+      const eye = document.getElementById('eyeIcon');
+      if (p.type === 'password') {
+        p.type = 'text';
+        eye.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>';
+      } else {
+        p.type = 'password';
+        eye.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
     }
     async function login() {
       const msg = document.getElementById('msg');
