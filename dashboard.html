@@ -53,7 +53,7 @@
       const msg = document.getElementById('userMsg');
       msg.style.color = '#333'; msg.innerText = 'Creating...';
       const code = document.getElementById('newUser').value.trim().toUpperCase();
-      const fullName = document.getElementById('newName').value.trim() + ' ' + code;
+      const fullName = document.getElementById('newName').value.trim() + ' (' + code + ')';
       const email = code.toLowerCase() + '@iqranet.com';
       const res = await fetch('https://' + REF + '.supabase.co/auth/v1/signup', {
         method: 'POST',
