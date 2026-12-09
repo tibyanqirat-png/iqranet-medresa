@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iqranet Dashboard</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
+    .card { background: white; max-width: 600px; margin: auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2 { color: #0f5132; margin-top: 0; }
+    button { background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; float: right; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <button onclick="logout()">Log Out</button>
+    <h2 id="welcome">Loading profile...</h2>
+    <p id="roleInfo"></p>
+  </div>
+  <script>
+    const REF = 'PASTE_REF_ID_HERE';
+    const KEY = 'PASTE_PUBLISHABLE_KEY_HERE';
+    const token = localStorage.getItem('token');
+    const uid = localStorage.getItem('uid');
+    if (!token) window.location.href = 'index.html';
+
+    async function loadProfile() {
+      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + uid, {
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
+      });
+      const data = await res.json();
+      if (data.length > 0) {
+        document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
+        document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
+      }
+    }
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    loadProfile();
+  </script>
+</body>
+</html>
