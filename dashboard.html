@@ -49,7 +49,7 @@
         <label><input type="checkbox" value="Saturday"> Sat</label>
         <label><input type="checkbox" value="Sunday"> Sun</label>
       </div>
-      <input type="text" id="timeSlot" placeholder="30-Min Time Slot (e.g. 04:00 PM - 04:30 PM)">
+      <input type="text" id="timeSlot" placeholder="time (e.g. ቀን 10፡00)">
       <button onclick="saveSchedule()">Save Schedule</button>
       <p id="schedMsg" style="font-size:14px;"></p>
     </div>
@@ -68,7 +68,7 @@
       });
       const data = await res.json();
       if (data.length > 0) {
-        document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
+        document.getElementById('welcome').innerText = data[0].full_name;
         document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
         if (data[0].role === 'admin') {
           document.getElementById('adminArea').style.display = 'block';
