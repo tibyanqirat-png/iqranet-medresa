@@ -24,15 +24,18 @@
     const uid = localStorage.getItem('uid');
     if (!token) window.location.href = 'index.html';
 
-    async function loadProfile() {
-      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + uid, {
-        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
-      });
-      const data = await res.json();
-      if (data.length > 0) {
-        document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
-        document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
-      }
+        async function loadProfile() {
+      try {
+        const res = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + uid, {
+          headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
+        });
+        const data = await res.json();
+        if (!res.ok) { document.getElementById('welcome').innerText = 'Error: ' + JSON.stringify(data); }
+        else if (data.length > 0) {
+          document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
+          document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
+        } else { document.getElementById('welcome').innerText = 'No profile row found for ID: ' + uid; }
+      } catch (e) { document.getElementById('welcome').innerText = 'Crash: ' + e.message; }
     }
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
     loadProfile();
