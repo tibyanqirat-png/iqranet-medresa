@@ -26,7 +26,7 @@
     <div class="card">
       <h3>1. Add Student or Ustaz / Ustaza</h3>
       <input type="text" id="newName" placeholder="Full Name">
-      <input type="text" id="newUser" placeholder="Code">
+      <input type="text" id="newUser" placeholder="Code (e.g. QM001)">
       <input type="text" id="newPass" placeholder="Password (min 6 characters)">
       <select id="newRole">
         <option value="student">Student</option>
@@ -49,7 +49,7 @@
         <label><input type="checkbox" value="Saturday"> Sat</label>
         <label><input type="checkbox" value="Sunday"> Sun</label>
       </div>
-      <input type="text" id="timeSlot" placeholder="time (e.g. ቀን 10፡00)">
+      <input type="text" id="timeSlot" placeholder="30-Min Time Slot (e.g. 04:00 PM - 04:30 PM)">
       <button onclick="saveSchedule()">Save Schedule</button>
       <p id="schedMsg" style="font-size:14px;"></p>
     </div>
@@ -67,7 +67,7 @@
         headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
       });
       const data = await res.json();
-            if (data.length > 0) {
+      if (data.length > 0) {
         const role = data[0].role;
         if (role === 'student') { window.location.href = 'student.html'; return; }
         if (role === 'ustaz') { window.location.href = 'ustaz.html'; return; }
@@ -75,8 +75,7 @@
         document.getElementById('roleInfo').innerText = 'Role: ADMIN';
         document.getElementById('adminArea').style.display = 'block';
         loadUsers();
-      }
-      }
+      } else { logout(); }
     }
 
     async function loadUsers() {
@@ -109,7 +108,7 @@
         })
       });
       const data = await res.json();
-      if (!res.ok) { msg.style.color = 'red'; msg.innerText = data.msg || data.error_description || 'Error creating user'; }
+      if (!res.ok) { msg.style.color = 'red'; msg.innerText = data.msg || data.error_description || 'Error'; }
       else { msg.style.color = 'green'; msg.innerText = 'Created: ' + fullName; loadUsers(); }
     }
 
@@ -119,7 +118,7 @@
       const student_id = document.getElementById('selStudent').value;
       const ustaz_id = document.getElementById('selUstaz').value;
       const time_slot = document.getElementById('timeSlot').value.trim();
-      if (!student_id || !ustaz_id || !days || !time_slot) { msg.style.color = 'red'; msg.innerText = 'Please fill all fields and pick days.'; return; }
+      if (!student_id || !ustaz_id || !days || !time_slot) { msg.style.color = 'red'; msg.innerText = 'Fill all fields and pick days.'; return; }
 
       msg.style.color = '#333'; msg.innerText = 'Saving...';
       const res = await fetch('https://' + REF + '.supabase.co/rest/v1/schedules', {
@@ -127,8 +126,8 @@
         headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
         body: JSON.stringify({ student_id, ustaz_id, day_of_week: days, time_slot })
       });
-      if (!res.ok) { msg.style.color = 'red'; msg.innerText = 'Error saving schedule'; }
-      else { msg.style.color = 'green'; msg.innerText = 'Schedule assigned successfully!'; }
+      msg.style.color = res.ok ? 'green' : 'red';
+      msg.innerText = res.ok ? 'Schedule assigned successfully!' : 'Error saving schedule';
     }
 
     function logout() { localStorage.clear(); window.location.href = 'index.html'; }
