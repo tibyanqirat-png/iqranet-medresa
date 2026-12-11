@@ -67,13 +67,15 @@
         headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + token }
       });
       const data = await res.json();
-      if (data.length > 0) {
-        document.getElementById('welcome').innerText = data[0].full_name;
-        document.getElementById('roleInfo').innerText = 'Role: ' + data[0].role.toUpperCase();
-        if (data[0].role === 'admin') {
-          document.getElementById('adminArea').style.display = 'block';
-          loadUsers();
-        }
+            if (data.length > 0) {
+        const role = data[0].role;
+        if (role === 'student') { window.location.href = 'student.html'; return; }
+        if (role === 'ustaz') { window.location.href = 'ustaz.html'; return; }
+        document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + data[0].full_name;
+        document.getElementById('roleInfo').innerText = 'Role: ADMIN';
+        document.getElementById('adminArea').style.display = 'block';
+        loadUsers();
+      }
       }
     }
 
