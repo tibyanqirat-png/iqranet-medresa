@@ -3,25 +3,29 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Iqranet Medresa</title>
+  <title>IqraNET Medresa</title>
   <style>
     body { font-family: sans-serif; background: #f0f4f8; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
-    .box { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); width: 310px; text-align: center; }
+    .box { background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); width: 320px; text-align: center; }
     img.logo { max-width: 120px; max-height: 120px; object-fit: contain; margin-bottom: 10px; }
-    h2 { color: #0f5132; margin: 0 0 20px 0; }
-    input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; }
+    h2 { color: #0f5132; margin: 0 0 4px 0; }
+    h3 { color: #0f5132; margin: 0 0 20px 0; font-weight: normal; }
+    input, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
     .pw-wrap { position: relative; width: 100%; margin: 8px 0; }
     .pw-wrap input { margin: 0; padding-right: 38px; }
-    .eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: flex; align-items: center; color: #666; }
-    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 12px; }
+    .eye { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; display: flex; color: #666; }
+    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; margin-top: 10px; }
+    .forgot { display: inline-block; margin-top: 10px; font-size: 13px; color: #0f5132; cursor: pointer; text-decoration: underline; }
+    #forgotBox { display: none; background: #e8f5e9; color: #0f5132; padding: 10px; border-radius: 6px; font-size: 13px; margin-top: 10px; line-height: 1.5; }
+    .tg-float { position: fixed; bottom: 20px; right: 20px; background: #0088cc; color: white; width: 54px; height: 54px; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); text-decoration: none; }
   </style>
 </head>
 <body>
   <div class="box">
-    <img src="logo.png" alt="Iqranet Logo" class="logo">
-        <h2 style="margin-bottom: 4px;">IqraNET Medresa</h2>
-    <h3 style="color: #0f5132; margin: 0 0 20px 0; font-weight: normal;">ኢቅራኔት መድረሳ</h3>
-    <input type="text" id="email" placeholder="Username or Email">
+    <img src="logo.png" alt="IqraNET Logo" class="logo">
+    <h2>IqraNET Medresa</h2>
+    <h3>ኢቅራኔት መድረሳ</h3>
+    <input type="text" id="user" placeholder="Username / Code">
     <div class="pw-wrap">
       <input type="password" id="password" placeholder="Password">
       <span class="eye" onclick="togglePw()" id="eyeIcon">
@@ -29,11 +33,19 @@
       </span>
     </div>
     <button onclick="login()">Log In</button>
+    <div class="forgot" onclick="toggleForgot()">Forgot Password?</div>
+    <div id="forgotBox">የሚስጥር ቁጥራችሁን ከረሳችሁ ከታች ያለውን የቴሌግራም ምልክት በመንካት የመድረሳውን አድሚኖች አናግሩ</div>
     <p id="msg" style="color:red; font-size:14px;"></p>
   </div>
+
+  <a href="https://t.me/quranastemari" target="_blank" class="tg-float" title="Contact Admin on Telegram">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="white"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+  </a>
+
   <script>
     const REF = 'ctrjfbqenxodhrfpfxau';
     const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
+
     function togglePw() {
       const p = document.getElementById('password');
       const eye = document.getElementById('eyeIcon');
@@ -45,19 +57,39 @@
         eye.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
       }
     }
+
+    function toggleForgot() {
+      const box = document.getElementById('forgotBox');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
     async function login() {
       const msg = document.getElementById('msg');
       msg.innerText = 'Checking...';
-      let user = document.getElementById('email').value.trim();
-      if (!user.includes('@')) { user = user.toLowerCase() + '@iqranet.com'; }
+      let u = document.getElementById('user').value.trim();
+      if (!u.includes('@')) u = u.toLowerCase() + '@iqranet.com';
+
       const res = await fetch('https://' + REF + '.supabase.co/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user, password: document.getElementById('password').value })
+        body: JSON.stringify({ email: u, password: document.getElementById('password').value })
       });
       const data = await res.json();
-      if (!res.ok) { msg.innerText = data.error_description || data.msg || 'Login failed'; }
-      else { localStorage.setItem('token', data.access_token); localStorage.setItem('uid', data.user.id); window.location.href = 'dashboard.html'; }
+      if (!res.ok) { msg.innerText = data.error_description || data.msg || 'Login failed'; return; }
+
+      localStorage.setItem('token', data.access_token);
+      localStorage.setItem('uid', data.user.id);
+
+      const pRes = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + data.user.id, {
+        headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + data.access_token }
+      });
+      const pData = await pRes.json();
+      if (pData.length > 0) {
+        const role = pData[0].role;
+        if (role === 'admin') window.location.href = 'admin.html';
+        else if (role === 'ustaz') window.location.href = 'ustaz.html';
+        else window.location.href = 'student.html';
+      } else { msg.innerText = 'Profile not found.'; }
     }
   </script>
 </body>
