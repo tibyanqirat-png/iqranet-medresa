@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard - IqraNET</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 20px; }
+    .card { background: white; max-width: 600px; margin: 15px auto; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h2, h3 { color: #0f5132; margin-top: 0; }
+    select, textarea, button { width: 100%; padding: 10px; margin: 6px 0; border-radius: 5px; border: 1px solid #ccc; box-sizing: border-box; font-family: inherit; }
+    button { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .logout { background: #dc3545; width: auto; float: right; padding: 8px 15px; margin: 0; }
+    .slot { border: 1px solid #ddd; padding: 12px; border-radius: 8px; margin-bottom: 10px; background: #fafafa; }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <button class="logout" onclick="logout()">Log Out</button>
+    <h2 id="welcome">Loading...</h2>
+    <p id="qirat" style="font-weight:bold; color:#0f5132;"></p>
+  </div>
+
+  <div class="card">
+    <h3>My 5-Day Ders Schedule</h3>
+    <div id="schedList">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h3>Attendance & Permission Box</h3>
+    <select id="attSched"><option value="">Select Ders Slot...</option></select>
+    <select id="attStatus">
+      <option value="Present">Present</option>
+      <option value="Permission / Excused">Permission / Excused</option>
+    </select>
+    <textarea id="attNote" rows="3" placeholder="Write permission reason here (if absent/late)..."></textarea>
+    <button onclick="saveAtt()">Submit</button>
+    <p id="attMsg" style="font-size:14px;"></p>
+  </div>
+
+  <script>
+    const REF = 'ctrjfbqenxodhrfpfxau';
+    const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
+    const token = localStorage.getItem('token');
+    const uid = localStorage.getItem('uid');
+    if (!token) window.location.href = 'index.html';
+    const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+
+    async function init() {
+      const pRes = await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?select=id,full_name,qirat_progress', { headers: H });
+      const profiles = await pRes.json();
+      const map = {};
+      profiles.forEach(p => {
+        map[p.id] = p.full_name;
+        if (p.id === uid) {
+          document.getElementById('welcome').innerText = 'Assalamu Alaikum, ' + p.full_name;
+          document.getElementById('qirat').innerText = 'Qirat Progress: ' + (p.qirat_progress || 'Not started');
+        }
+      });
+
+      const sRes = await fetch('https://' + REF + '.supabase.co/rest/v1/schedules?student_id=eq.' + uid, { headers: H });
+      const scheds = await sRes.json();
+      const list = document.getElementById('schedList');
+      const sel = document.getElementById('attSched');
+      list.innerHTML = scheds.length ? '' : '<p>No schedule assigned yet.</p>';
+
+      scheds.forEach(s => {
+        const uName = map[s.ustaz_id] || 'Ustaz';
+        list.innerHTML += `<div class="slot"><strong>Ustaz/a: ${uName}</strong><br>Days: ${s.day_of_week}<br>Time: ${s.time_slot}
+          <div class="row">
+            <button style="background:#0b5cff" onclick="openApp('zoom')">Zoom</button>
+            <button style="background:#00897b" onclick="openApp('meet')">Google Meet</button>
+          </div></div>`;
+        sel.innerHTML += `<option value="${s.id}">${uName} (${s.time_slot})</option>`;
+      });
+    }
+
+    function openApp(app) {
+      window.open(app === 'zoom' ? 'https://zoom.us' : 'https://google.com', '_blank');
+    }
+
+    async function saveAtt() {
+      const msg = document.getElementById('attMsg');
+      const schedule_id = document.getElementById('attSched').value;
+      if (!schedule_id) { msg.style.color = 'red'; msg.innerText = 'Select a Ders slot first.'; return; }
+      msg.innerText = 'Saving...';
+      const res = await fetch('https://' + REF + '.supabase.co/rest/v1/attendance', {
+        method: 'POST', headers: H,
+        body: JSON.stringify({ schedule_id, status: document.getElementById('attStatus').value, permission_note: document.getElementById('attNote').value })
+      });
+      msg.style.color = res.ok ? 'green' : 'red';
+      msg.innerText = res.ok ? 'Saved successfully!' : 'Error saving.';
+      if (res.ok) document.getElementById('attNote').value = '';
+    }
+
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    init();
+  </script>
+</body>
+</html>
