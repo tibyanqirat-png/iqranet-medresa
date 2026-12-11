@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - IqraNET Medresa</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f4f8; margin: 0; padding: 15px; }
+    .top { background: #0f5132; color: white; padding: 15px; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; max-width: 800px; margin: auto; }
+    .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; max-width: 800px; margin: 15px auto; }
+    .menu button { background: white; color: #0f5132; border: 2px solid #0f5132; padding: 10px; border-radius: 8px; font-weight: bold; cursor: pointer; position: relative; }
+    .menu button.active { background: #0f5132; color: white; }
+    .badge { position: absolute; top: -6px; right: -6px; background: red; color: white; border-radius: 50%; padding: 2px 7px; font-size: 12px; display: none; }
+    .sec { display: none; background: white; max-width: 800px; margin: auto; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .sec.show { display: block; }
+    input, select, button.btn { width: 100%; padding: 10px; margin: 6px 0; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
+    button.btn { background: #0f5132; color: white; border: none; font-weight: bold; cursor: pointer; }
+    .item { border: 1px solid #ddd; padding: 10px; border-radius: 8px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .sm { padding: 6px 10px; border: none; border-radius: 5px; color: white; cursor: pointer; font-size: 12px; }
+    .days { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+    .days label { background: #e9ecef; padding: 5px 8px; border-radius: 5px; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <strong>IqraNET Admin Panel</strong>
+    <button onclick="logout()" style="background:#dc3545;color:white;border:none;padding:8px 12px;border-radius:6px;cursor:pointer;">Log Out</button>
+  </div>
+
+  <div class="menu">
+    <button onclick="tab('daily', this)" class="active">Daily Lesson</button>
+    <button onclick="tab('ustaz', this)">Ustaz Management</button>
+    <button onclick="tab('student', this)">Student Management</button>
+    <button onclick="tab('att', this)">Attendance</button>
+    <button onclick="tab('prog', this)">Weekly Progress</button>
+    <button onclick="tab('rules', this)">Rules & Penalties <span id="penBadge" class="badge">!</span></button>
+    <button onclick="tab('remU', this)">Removed Ustazs</button>
+    <button onclick="tab('remS', this)">Removed Students</button>
+  </div>
+
+  <div id="daily" class="sec show"><h3>Today's Live & Scheduled Lessons</h3><div id="dailyList">Loading...</div></div>
+
+  <div id="ustaz" class="sec">
+    <h3>Add New Ustaz / Ustaza</h3>
+    <input id="uName" placeholder="Full Name"><select id="uGen"><option value="Ustaz">Male (Ustaz)</option><option value="Ustaza">Female (Ustaza)</option></select>
+    <input id="uCode" placeholder="Code (e.g. UZ01)"><input id="uPass" placeholder="Password (min 6 chars)">
+    <button class="btn" onclick="addUser('ustaz')">Create Ustaz</button><p id="uMsg"></p>
+    <h3>Added Ustazs</h3><div id="uList"></div>
+  </div>
+
+  <div id="student" class="sec">
+    <h3>Add New Student</h3>
+    <input id="sName" placeholder="Full Name"><select id="sGen"><option value="Male">Male</option><option value="Female">Female</option></select>
+    <input id="sCode" placeholder="Code (e.g. QM001)"><input id="sPass" placeholder="Password (min 6 chars)">
+    <select id="sUstaz"><option value="">Select Ustaz / Ustaza...</option></select>
+    <select id="sPeriod" onchange="fillHours()"><option value="ጠዋት">ጠዋት (Tewat)</option><option value="ቀን">ቀን (Qen)</option><option value="ማታ">ማታ (Mata)</option></select>
+    <div style="display:flex;gap:8px;"><select id="sHour"></select><select id="sMin"><option value="00">:00</option><option value="30">:30</option></select></div>
+    <div class="days">
+      <label><input type="checkbox" value="Monday"> Mon</label><label><input type="checkbox" value="Tuesday"> Tue</label>
+      <label><input type="checkbox" value="Wednesday"> Wed</label><label><input type="checkbox" value="Thursday"> Thu</label>
+      <label><input type="checkbox" value="Friday"> Fri</label><label><input type="checkbox" value="Saturday"> Sat</label>
+      <label><input type="checkbox" value="Sunday"> Sun</label>
+    </div>
+    <button class="btn" onclick="addUser('student')">Create Student & Assign Schedule</button><p id="sMsg"></p>
+    <h3>Added Students</h3><div id="sList"></div>
+  </div>
+
+  <div id="att" class="sec"><h3>Attendance Management (ጠዋት → ማታ)</h3><div id="attList"></div></div>
+  <div id="prog" class="sec"><h3>Weekly Qirat Progress</h3><div id="progList"></div></div>
+  <div id="rules" class="sec"><h3>Rules & Penalties (Monthly Absences)</h3><div id="penList"></div></div>
+  <div id="remU" class="sec"><h3>Removed Ustazs</h3><div id="remUList"></div></div>
+  <div id="remS" class="sec"><h3>Removed Students</h3><div id="remSList"></div></div>
+  <script>
+    const REF = 'ctrjfbqenxodhrfpfxau';
+    const KEY = 'sb_publishable_o_app480AFNxA6XZhO-_kw_r_ddsP66';
+    const token = localStorage.getItem('token');
+    if (!token) window.location.href = 'index.html';
+    const H = { 'apikey': KEY, 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+    let users = [], scheds = [], atts = [], progs = [];
+
+    function tab(id, btn) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('show'));
+      document.querySelectorAll('.menu button').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('show');
+      if (btn) btn.classList.add('active');
+      if (id === 'rules') document.getElementById('penBadge').style.display = 'none';
+    }
+
+    function fillHours() {
+      const p = document.getElementById('sPeriod').value;
+      const hrs = p === 'ጠዋት' ? [11,12,1,2,3] : p === 'ቀን' ? [4,5,6,7,8,9,10,11] :;
+      document.getElementById('sHour').innerHTML = hrs.map(h => `<option value="${h}">${h}</option>`).join('');
+    }
+
+    async function loadAll() {
+      const [uR, sR, aR, pR] = await Promise.all([
+        fetch('https://' + REF + '.supabase.co/rest/v1/profiles?select=*', { headers: H }),
+        fetch('https://' + REF + '.supabase.co/rest/v1/schedules?select=*', { headers: H }),
+        fetch('https://' + REF + '.supabase.co/rest/v1/attendance?select=*', { headers: H }),
+        fetch('https://' + REF + '.supabase.co/rest/v1/weekly_progress?select=*&order=created_at.desc', { headers: H })
+      ]);
+      users = await uR.json(); scheds = await sR.json(); atts = await aR.json(); progs = await pR.json();
+      render();
+    }
+
+    function render() {
+      const map = {}; users.forEach(u => map[u.id] = u);
+      const activeU = users.filter(u => u.role === 'ustaz' && u.status !== 'removed');
+      const activeS = users.filter(u => u.role === 'student' && u.status !== 'removed');
+
+      document.getElementById('sUstaz').innerHTML = '<option value="">Select Ustaz / Ustaza...</option>' +
+        activeU.map(u => `<option value="${u.id}">${u.full_name}</option>`).join('');
+
+      document.getElementById('uList').innerHTML = activeU.map(u => `<div class="item"><span>${u.full_name} (${u.gender||''})</span><div>
+        <button class="sm" style="background:#0d6efd" onclick="editUser('${u.id}','${u.full_name}')">Edit</button>
+        <button class="sm" style="background:#dc3545" onclick="setStatus('${u.id}','removed')">Remove</button></div></div>`).join('');
+
+      document.getElementById('sList').innerHTML = activeS.map(s => `<div class="item"><span>${s.full_name} (${s.gender||''})</span><div>
+        <button class="sm" style="background:#0d6efd" onclick="editUser('${s.id}','${s.full_name}')">Edit</button>
+        <button class="sm" style="background:#dc3545" onclick="setStatus('${s.id}','removed')">Remove</button></div></div>`).join('');
+
+      document.getElementById('remUList').innerHTML = users.filter(u => u.role === 'ustaz' && u.status === 'removed').map(u =>
+        `<div class="item"><span>${u.full_name}</span><div><button class="sm" style="background:#198754" onclick="setStatus('${u.id}','active')">Restore</button>
+        <button class="sm" style="background:#000" onclick="delUser('${u.id}')">Delete Forever</button></div></div>`).join('');
+
+      document.getElementById('remSList').innerHTML = users.filter(u => u.role === 'student' && u.status === 'removed').map(s =>
+        `<div class="item"><span>${s.full_name}</span><div><button class="sm" style="background:#198754" onclick="setStatus('${s.id}','active')">Restore</button>
+        <button class="sm" style="background:#000" onclick="delUser('${s.id}')">Delete Forever</button></div></div>`).join('');
+
+      const today = new Date().toLocaleDateString('en-US', { weekday: 'long' });
+      const todayScheds = scheds.filter(s => (s.day_of_week || '').includes(today));
+      document.getElementById('dailyList').innerHTML = todayScheds.length ? todayScheds.map(s => {
+        const st = s.live_status === 'live' ? '<b style="color:green">🟢 Live Learning (' + (s.platform||'') + ')</b>' :
+                   s.live_status === 'waiting' ? '<b style="color:orange">🟡 Waiting (' + (s.platform||'') + ')</b>' : 'Scheduled';
+        return `<div class="item"><div><b>${map[s.student_id]?.full_name || ''}</b> with ${map[s.ustaz_id]?.full_name || ''}<br>
+          <small>${s.period || ''} ${s.time_slot}</small></div><div>${st}</div></div>`;
+      }).join('') : '<p>No lessons scheduled for ' + today + '.</p>';
+
+      const pOrder = { 'ጠዋት': 1, 'ቀን': 2, 'ማታ': 3 };
+      document.getElementById('attList').innerHTML = activeU.map(u => {
+        const myS = scheds.filter(s => s.ustaz_id === u.id).sort((a,b) => (pOrder[a.period]||9) - (pOrder[b.period]||9));
+        const rows = myS.map(s => {
+          const sAtts = atts.filter(a => a.schedule_id === s.id).slice(-5).map(a => a.status === 'Present' ? '✅' : a.status === 'Permission' ? '🅿️' : '❌').join(' ');
+          return `<div style="padding:5px 0;border-top:1px solid #eee;"><b>${map[s.student_id]?.full_name || ''}</b> (${s.period||''} ${s.time_slot}): ${sAtts || 'No logs yet'}</div>`;
+        }).join('');
+        return `<div id="card_${u.id}" style="border:2px solid #0f5132;border-radius:8px;padding:12px;margin-bottom:12px;"><b>${u.full_name}</b>${rows || '<p>No students</p>'}</div>`;
+      }).join('');
+
+      document.getElementById('progList').innerHTML = progs.map(p =>
+        `<div class="item"><div><b>${map[p.student_id]?.full_name || ''}</b> (by ${map[p.ustaz_id]?.full_name || ''})<br>${p.note}</div></div>`).join('') || '<p>No weekly progress submitted yet.</p>';
+
+      const month = new Date().toISOString().slice(0, 7);
+      const flagged = users.filter(u => u.status !== 'removed' && ((u.role === 'student' && atts.filter(a => a.user_id === u.id && a.status === 'Absent' && (a.date||'').startsWith(month)).length >= 5) ||
+        (u.role === 'ustaz' && atts.filter(a => a.user_id === u.id && a.status === 'Absent' && (a.date||'').startsWith(month)).length >= 3)));
+      if (flagged.length) document.getElementById('penBadge').style.display = 'inline-block';
+      document.getElementById('penList').innerHTML = flagged.map(f =>
+        `<div class="item" style="cursor:pointer;border-color:red;" onclick="tab('att');document.getElementById('card_${f.id}')?.scrollIntoView();"><b>⚠️ ${f.full_name}</b> (${f.role.toUpperCase()}) - Tap to view attendance</div>`).join('') || '<p>No rule violations this month.</p>';
+    }
+
+    async function addUser(role) {
+      const isU = role === 'ustaz';
+      const name = document.getElementById(isU ? 'uName' : 'sName').value.trim();
+      const gen = document.getElementById(isU ? 'uGen' : 'sGen').value;
+      const code = document.getElementById(isU ? 'uCode' : 'sCode').value.trim().toUpperCase();
+      const pass = document.getElementById(isU ? 'uPass' : 'sPass').value;
+      const msg = document.getElementById(isU ? 'uMsg' : 'sMsg');
+      if (!name || !code || pass.length < 6) { msg.innerText = 'Fill name, code, and 6+ char password.'; return; }
+
+      msg.innerText = 'Creating...';
+      const full_name = `${name} (${code})`;
+      const res = await fetch('https://' + REF + '.supabase.co/auth/v1/signup', {
+        method: 'POST', headers: { 'apikey': KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: code.toLowerCase() + '@iqranet.com', password: pass, data: { full_name, role, gender: gen, code } })
+      });
+      const data = await res.json();
+      if (!res.ok) { msg.innerText = data.msg || 'Error creating user'; return; }
+
+      if (!isU && data.user) {
+        const ustaz_id = document.getElementById('sUstaz').value;
+        const period = document.getElementById('sPeriod').value;
+        const time_slot = `${document.getElementById('sHour').value}:${document.getElementById('sMin').value}`;
+        const day_of_week = Array.from(document.querySelectorAll('#student .days input:checked')).map(c => c.value).join(', ');
+        if (ustaz_id && day_of_week) {
+          await fetch('https://' + REF + '.supabase.co/rest/v1/schedules', {
+            method: 'POST', headers: H, body: JSON.stringify({ student_id: data.user.id, ustaz_id, period, time_slot, day_of_week })
+          });
+        }
+      }
+      msg.innerText = 'Created: ' + full_name; loadAll();
+    }
+
+    async function editUser(id, oldName) {
+      const n = prompt('Edit Full Name & Code:', oldName);
+      if (n) { await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + id, { method: 'PATCH', headers: H, body: JSON.stringify({ full_name: n }) }); loadAll(); }
+    }
+    async function setStatus(id, status) {
+      await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + id, { method: 'PATCH', headers: H, body: JSON.stringify({ status }) }); loadAll();
+    }
+    async function delUser(id) {
+      if (confirm('Delete permanently?')) { await fetch('https://' + REF + '.supabase.co/rest/v1/profiles?id=eq.' + id, { method: 'DELETE', headers: H }); loadAll(); }
+    }
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    fillHours(); loadAll();
+  </script>
+</body>
+</html>
